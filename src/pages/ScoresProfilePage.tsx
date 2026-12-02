@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Download, Edit3, Info, Lock, Trash2 } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CheckCircle2, Download, Edit3, Info, Lock, Trash2 } from 'lucide-react';
 import { IslamicAvatarIcon, IslamicScrollChartIcon, IslamicStarIcon } from '../components/IslamicIcons';
 import { BADGES, LEVELS } from '../data/curriculum';
 import { useLearning } from '../context/LearningContext';
+import { PageId } from '../types/learning';
 
 export const ScoresProfilePage: React.FC = () => {
   const {
@@ -71,6 +72,41 @@ export const ScoresProfilePage: React.FC = () => {
     }
     setEditingName(false);
   };
+
+  // Recommendations based on quiz scores
+  const recommendations: { title: string; desc: string; targetPage: PageId; accent: 'green' | 'blue' | 'yellow' }[] = [];
+  if (n1 !== undefined && n1 < 75) {
+    recommendations.push({
+      title: 'Rekomendasi Ulang: Pertemuan 1 (Persegi & Persegi Panjang)',
+      desc: `Nilai Kuis 1 kamu ${n1}/100. Disarankan mempelajari kembali sifat sisi, sudut 90°, diagonal, serta rumus keliling dan luas persegi & persegi panjang.`,
+      targetPage: 'meeting1',
+      accent: 'green',
+    });
+  }
+  if (n2 !== undefined && n2 < 75) {
+    recommendations.push({
+      title: 'Rekomendasi Ulang: Pertemuan 2 (Segitiga & Sudut)',
+      desc: `Nilai Kuis 2 kamu ${n2}/100. Disarankan mempelajari kembali jenis segitiga (sama sisi, sama kaki, sembarang, siku-siku) serta jumlah sudut 180°.`,
+      targetPage: 'meeting2',
+      accent: 'blue',
+    });
+  }
+  if (n3 !== undefined && n3 < 75) {
+    recommendations.push({
+      title: 'Rekomendasi Ulang: Pertemuan 3 (Segi Banyak & Ornamen)',
+      desc: `Nilai Kuis 3 kamu ${n3}/100. Disarankan mempelajari kembali poligon beraturan, rumus (n-2)×180°, dan pola sarang lebah / ornamen Rub el Hizb.`,
+      targetPage: 'meeting3',
+      accent: 'yellow',
+    });
+  }
+  if (recommendations.length === 0) {
+    recommendations.push({
+      title: 'Pertahankan Prestasi & Eksplorasi Lebih Lanjut',
+      desc: 'MasyaAllah, nilai dan pemahamanmu sudah sangat baik! Kamu dapat memperkuat hafalan rumus melalui Flash Card atau menaklukkan Arena Game Geometri.',
+      targetPage: 'flashcards',
+      accent: 'green',
+    });
+  }
 
   // Chart data (chronological up to last 6 quiz attempts, or fallback to P1/P2 summary)
   const chartItems =
@@ -339,6 +375,57 @@ export const ScoresProfilePage: React.FC = () => {
               })}
             </svg>
           )}
+        </div>
+      </section>
+
+      {/* Rekomendasi Materi Ulang (Review / Remedial) */}
+      <section className="rounded-3xl border-2 border-[#2599FF] bg-white p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF5FF] text-[#0D6ECD]">
+            <BookOpenCheck className="h-6 w-6" />
+          </div>
+          <div>
+            <h2 className="font-display text-xl font-bold text-[#0A2616]">
+              Rekomendasi Materi untuk Diulang (Review)
+            </h2>
+            <p className="text-sm text-[#294836]">
+              Berdasarkan skor kuis yang telah kamu kerjakan, berikut saran materi untuk memperkuat pemahamanmu:
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {recommendations.map((rec, i) => {
+            const borderClass =
+              rec.accent === 'green'
+                ? 'border-[#47FF75] bg-[#E8FFEE]'
+                : rec.accent === 'blue'
+                ? 'border-[#2599FF] bg-[#EAF5FF]'
+                : 'border-[#FFDE59] bg-[#FFF6C7]';
+            const btnClass =
+              rec.accent === 'green'
+                ? 'bg-[#47FF75] border-[#12B83E] text-[#082912] hover:bg-[#2CEB5D]'
+                : rec.accent === 'blue'
+                ? 'bg-[#2599FF] text-white hover:bg-[#0D82EB]'
+                : 'bg-[#FFDE59] border-[#D99B00] text-[#2B2100] hover:bg-[#FFD224]';
+
+            return (
+              <div key={i} className={`rounded-2xl border-2 p-5 flex flex-col justify-between space-y-4 ${borderClass}`}>
+                <div className="space-y-1.5">
+                  <h3 className="font-display text-base font-bold text-[#0A2616]">{rec.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#1F3B2B] leading-relaxed">{rec.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(rec.targetPage)}
+                  className={`inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition-colors cursor-pointer ${btnClass}`}
+                >
+                  <span>Pelajari Kembali Sekarang</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </div>
+            );
+          })}
         </div>
       </section>
 
